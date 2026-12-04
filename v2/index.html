@@ -29,7 +29,7 @@
         </p>
         <div class="hero__cta">
           <a class="btn btn--gold" href="#carta">Ver carta</a>
-          <a class="btn btn--ghost" href="#sec-armatu">Arma tu roll</a>
+          <a class="btn btn--ghost" href="#sec-armatu">Arma tu tabla</a>
         </div>
         <ul class="facts" id="hero-facts" aria-label="Datos del pedido"></ul>
         <p class="hero__meta" id="hero-meta"></p>
@@ -126,6 +126,29 @@
     </form>
   </dialog>
 
+  <!-- Armador de tabla: roll por roll -->
+  <dialog class="sheet sheet--tabla" id="tabla-dialog" aria-labelledby="tb-title">
+    <div class="sheet__body">
+      <div class="sheet__head">
+        <h2 class="sheet__title" id="tb-title">Arma tu tabla</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Cerrar armador">✕</button>
+      </div>
+      <div class="wiz__top">
+        <button type="button" class="wiz__back" id="tb-back" hidden>← Atrás</button>
+        <ol class="wiz__dots" id="tb-dots" aria-hidden="true"></ol>
+        <span class="wiz__count" id="tb-count" aria-live="polite"></span>
+      </div>
+      <div class="wiz__step tb" id="tb-step"></div>
+      <div class="sheet__foot tb__foot">
+        <p class="tb__total"><span>Total</span><b id="tb-total" aria-live="polite">$0</b></p>
+        <div class="tb__btns">
+          <button type="button" class="btn btn--ghost" id="tb-surprise">Sorpréndeme</button>
+          <button type="button" class="btn btn--gold" id="tb-next">Siguiente</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <!-- Carrito -->
   <dialog class="sheet sheet--side" id="cart" aria-labelledby="cart-title">
     <div class="sheet__body">
@@ -140,7 +163,7 @@
       <ul class="cart-list" id="cart-list" aria-live="polite"></ul>
       <div class="cart-empty" id="cart-empty">
         <p class="cart-empty__t">Tu pedido está vacío</p>
-        <p class="cart-empty__s">Parte por una tabla, un handroll o arma tu propio roll.</p>
+        <p class="cart-empty__s">Parte por una tabla, un handroll o arma tu propia tabla roll por roll.</p>
         <button class="btn btn--gold" type="button" id="empty-go">Ver la carta</button>
       </div>
       <section class="upsell" id="upsell" aria-labelledby="upsell-t" hidden>
@@ -252,6 +275,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="data/menu.js"></script>
+  <script src="data/cortes.js"></script>
   <script src="data/detalles.js"></script>
   <script src="data/config.js"></script>
   <script src="app.js"></script>

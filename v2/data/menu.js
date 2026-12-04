@@ -29,7 +29,7 @@ window.MENU = [
     { id: "rcarne", nombre: "Roll de carne", precio: 4500 },
     { id: "rsalmon", nombre: "Roll de salmón", precio: 5000 }
   ]},
-  { id: "armatu", nombre: "Arma tu roll", icono: "✨", configurador: true, items: [] },
+  { id: "armatu", nombre: "Arma tu tabla", icono: "✨", configurador: true, items: [] },
   { id: "handrolls", nombre: "Promo handrolls", icono: "🌯", items: [
     { id: "h1", nombre: "1 handroll", desc: "Pollo queso cebollín o kanikama queso cebollín", precio: 4000, opciones: ["Pollo queso cebollín", "Kanikama queso cebollín"] },
     { id: "h2", nombre: "2 handrolls", desc: "Pollo queso cebollín o kanikama queso cebollín", precio: 7000, destacado: true, opciones: ["Pollo queso cebollín", "Kanikama queso cebollín", "Uno de cada uno"] },
@@ -97,21 +97,21 @@ window.MENU = [
     { id: "s4", nombre: "Salsa acevichada", precio: 1000 },
     { id: "s5", nombre: "Jengibre", precio: 500 },
     { id: "s6", nombre: "Wasabi", precio: 500 }
+  ]},
+  { id: "bebidas", nombre: "Jugos y bebidas", icono: "🥤", items: [
+    { id: "j1", nombre: "Jugo natural de piña", precio: 3000 },
+    { id: "j2", nombre: "Jugo natural de maracuyá", precio: 3000 },
+    { id: "j3", nombre: "Jugo natural de mango", precio: 3000 },
+    { id: "j4", nombre: "Jugo natural de frutilla", precio: 3000 },
+    { id: "fr1", nombre: "Frappuccino oreo", precio: 4000 },
+    { id: "fr2", nombre: "Frappuccino frutilla", precio: 4500 },
+    { id: "fr3", nombre: "Frappuccino vainilla", precio: 4000 },
+    { id: "te1", nombre: "Té tradicional", precio: 1200 },
+    { id: "te2", nombre: "Té manzanilla", precio: 1200 },
+    { id: "b250", nombre: "Bebida 250 ml", desc: "Coca-Cola, Coca-Cola Zero, Limón Soda, Pap, Bilz o Pepsi", precio: 990, opciones: ["Coca-Cola", "Coca-Cola Zero", "Limón Soda", "Pap", "Bilz", "Pepsi"] },
+    { id: "b600", nombre: "Bebida 591 / 600 ml", desc: "Coca-Cola, Coca-Cola Zero, Sprite, Limón Soda, Pap, Bilz o Pepsi", precio: 1900, opciones: ["Coca-Cola", "Coca-Cola Zero", "Sprite", "Limón Soda", "Pap", "Bilz", "Pepsi"] },
+    { id: "b1l", nombre: "Coca-Cola 1 L", precio: 2500, opciones: ["Coca-Cola", "Coca-Cola Zero"] },
+    { id: "bp175", nombre: "Pepsi 1,75 L", precio: 2990 },
+    { id: "agua", nombre: "Agua Benedictino 500 ml", precio: 1200, opciones: ["Con gas", "Sin gas"] }
   ]}
 ];
-
-// "Arma tu roll". Precio base y extras son supuestos de la demo: la carta original viene cortada.
-window.ARMA_ROLL = {
-  precioBase: 5000,
-  proteinas: ["Pollo", "Camarón", "Kanikama"],
-  acompanamientos: ["Aceituna", "Albahaca", "Cebollín", "Champiñón", "Choclo", "Frutilla", "Nuez", "Palta", "Palmito", "Pimentón", "Pepinillo", "Piña", "Mango"],
-  envolturas: [
-    { nombre: "Tempura panko (caliente)", extra: 0 },
-    { nombre: "Sésamo tostado", extra: 0 },
-    { nombre: "Merkén", extra: 0 },
-    { nombre: "Ciboulette", extra: 0 },
-    { nombre: "Palta", extra: 1000 },
-    { nombre: "Salmón", extra: 2000 }
-  ],
-  extras: [ { nombre: "Extra salmón", precio: 2000 }, { nombre: "Extra queso", precio: 800 }, { nombre: "Extra palta", precio: 1000 } ]
-};

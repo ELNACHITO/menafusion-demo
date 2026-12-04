@@ -3,7 +3,7 @@
 
   var L = window.LOCAL || {};
   var MENU = window.MENU || [];
-  var ROLL = window.ARMA_ROLL || null;
+  var C = window.CORTES || null;
   var TZ = L.zonaHoraria || "America/Santiago";
   var DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
   var LIM = { nombre: 60, direccion: 120, nota: 200 };
@@ -43,6 +43,7 @@
     empanada: [["path", "M3 16a9 8.5 0 0 1 18 0z"], ["path", "M6.5 16a5.5 5 0 0 1 11 0"], ["path", "M3.8 12l1.7.7M6 8.6l1.2 1.4M9.3 6.4l.6 1.7M14.7 6.4l-.6 1.7M18 8.6l-1.2 1.4M20.2 12l-1.7.7"]],
     papas: [["path", "M5.5 10.5h13L17 21H7z"], ["path", "M8 10.5V4.5M10.7 10.5V3M13.4 10.5V4M16 10.5V5.5"], ["path", "M9.5 14.5a2.5 2.5 0 0 0 5 0"]],
     salsas: [["path", "M10 2.5h4V5l2 3v11.5a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V8l2-3z"], ["path", "M8 11.5h8M8 16h8"]],
+    vaso: [["path", "M6 7h12l-1.5 12.3a1.6 1.6 0 0 1-1.6 1.4H9.1a1.6 1.6 0 0 1-1.6-1.4z"], ["path", "M6.8 12h10.4"], ["path", "M13 7l1.6-4.5H18"], ["path", "M9.5 15.5h.01M13 16.5h.01"]],
     pez: [["path", "M2.5 12c3-4.8 10-5.8 14.5 0-4.5 5.8-11.5 4.8-14.5 0z"], ["path", "M17 12l4.5-3.8v7.6z"], ["circle", 7, 11.2, .6], ["path", "M11 9.2c.8 1.8.8 3.8 0 5.6"]],
     palta: [["path", "M12 2.8c-3 0-5.2 5.8-6.2 9.8a6.2 6.2 0 0 0 12.4 0c-1-4-3.2-9.8-6.2-9.8z"], ["circle", 12, 14.8, 2.6]],
     envoltura: [["circle", 12, 12, 9], ["path", "M12 12a1.5 1.5 0 0 1 3 0 3 3 0 0 1-6 0 4.5 4.5 0 0 1 9 0 6 6 0 0 1-12 0"]],
@@ -207,29 +208,13 @@
   var PRODUCTOS = {};
   MENU.forEach(function (cat) { (cat.items || []).forEach(function (it) { PRODUCTOS[it.id] = it; }); });
 
-  function rollInfo(r) {
-    if (!ROLL || !r) return null;
-    var env = ROLL.envolturas.filter(function (e) { return e.nombre === r.envoltura; })[0];
-    if (ROLL.proteinas.indexOf(r.proteina) < 0 || !env) return null;
-    var acomp = (r.acomp || []).filter(function (a) { return ROLL.acompanamientos.indexOf(a) >= 0; }).slice(0, 2);
-    if (!acomp.length) return null;
-    var extras = ROLL.extras.filter(function (x) { return (r.extras || []).indexOf(x.nombre) >= 0; });
-    var precio = ROLL.precioBase + env.extra + extras.reduce(function (s, x) { return s + x.precio; }, 0);
-    var detalle = r.proteina + " queso, " + acomp.join(" y ").toLowerCase() + " · envoltura " + env.nombre.toLowerCase() +
-      " · " + (extras.length ? extras.map(function (x) { return x.nombre.toLowerCase(); }).join(", ") : "sin agregados");
-    return { nombre: "Roll a tu gusto", detalle: detalle, precio: precio,
-      config: { proteina: r.proteina, acomp: acomp, envoltura: env.nombre, extras: extras.map(function (x) { return x.nombre; }) } };
-  }
   // Una línea del carrito guarda solo referencias; nombre y precio salen de la carta.
   function resolve(line) {
     if (!line || typeof line !== "object") return null;
     var qty = Math.max(1, Math.min(50, parseInt(line.cantidad, 10) || 1));
-    if (line.roll) {
-      var r = rollInfo(line.roll);
-      return r && { key: "roll:" + JSON.stringify(r.config), roll: r.config, nombre: r.nombre, detalle: r.detalle, precio: r.precio, cantidad: qty };
-    }
+    if (line.tabla !== undefined) { var t = tablaInfo(line); if (t) t.cantidad = qty; return t; }
     var p = PRODUCTOS[line.id];
-    if (!p) return null;
+    if (!p || (C && Object.prototype.hasOwnProperty.call(C.tablas, p.id))) return null; // las tablas solo entran por el armador
     var ui = unidadesInfo(p.id);
     if (ui) {
       var us = Array.isArray(line.unidades) ? line.unidades : [];
@@ -255,8 +240,9 @@
   var cart = (store("mf_cart") || []);
   cart = (Array.isArray(cart) ? cart : []).map(resolve).filter(Boolean);
   function saveCart() {
-    store("mf_cart", cart.map(function (l) { return l.roll ? { roll: l.roll, cantidad: l.cantidad } : { id: l.id, opcion: l.opcion, sin: l.sin, unidades: l.unidades, cantidad: l.cantidad }; }));
+    store("mf_cart", cart.map(function (l) { return l.tabla ? { tabla: l.tabla, rolls: l.rolls, cantidad: l.cantidad } : { id: l.id, opcion: l.opcion, sin: l.sin, unidades: l.unidades, cantidad: l.cantidad }; }));
   }
+  saveCart(); // purga de localStorage lo que no calzó con la carta
   function subtotal() { return cart.reduce(function (s, l) { return s + l.precio * l.cantidad; }, 0); }
   function count() { return cart.reduce(function (s, l) { return s + l.cantidad; }, 0); }
   function addLine(ref) {
@@ -267,7 +253,7 @@
     saveCart(); renderCart();
     var fab = $("cart-fab");
     fab.classList.remove("bump"); void fab.offsetWidth; fab.classList.add("bump");
-    toast(line.nombre + (line.detalle && !line.roll ? " · " + line.detalle.replace(/\n/g, " · ") : "") + " agregado");
+    toast(line.nombre + (line.detalle && !line.tabla ? " · " + line.detalle.replace(/\n/g, " · ") : "") + " agregado");
     if (line.id) Array.prototype.forEach.call(document.querySelectorAll('.add[data-pid="' + line.id + '"]'), function (b) {
       b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
     });
@@ -304,7 +290,7 @@
       var minus = h("button", { type: "button", "aria-label": "Quitar uno de " + l.nombre, text: "−", onclick: function () { setQty(l.key, -1); } });
       var plus = h("button", { type: "button", "aria-label": "Agregar uno de " + l.nombre, text: "+", onclick: function () { setQty(l.key, 1); } });
       list.appendChild(h("li", { class: "cart-item" },
-        h("div", null, h("p", { class: "cart-item__name", text: l.nombre }), l.detalle ? h("p", { class: "cart-item__detail", text: l.detalle }) : null,
+        h("div", null, h("p", { class: "cart-item__name", text: l.nombre }), l.detalle ? h("p", { class: "cart-item__detail", text: l.lineas ? [l.detalle].concat(l.lineas).join("\n") : l.detalle }) : null,
           l.cantidad > 1 ? h("p", { class: "cart-item__unit", text: clp(l.precio) + " c/u" }) : null),
         h("span", { class: "cart-item__price", text: clp(l.precio * l.cantidad) }),
         h("div", { class: "qty" }, minus, h("output", { "aria-label": "Cantidad", text: String(l.cantidad) }), plus),
@@ -351,10 +337,10 @@
       var head = h("div", { class: "section__head" },
         h("span", { class: "section__mark", "aria-hidden": "true" }, h("span", { class: "section__num", text: num }), iconFor(cat.id, "section__ico")),
         h("h2", { class: "section__title", text: cat.nombre }),
-        h("p", { class: "section__meta", text: cat.configurador ? "Paso a paso, 4 pasos" : n + (n === 1 ? " opción" : " opciones") }));
+        h("p", { class: "section__meta", text: cat.configurador ? "Roll por roll" : n + (n === 1 ? " opción" : " opciones") }));
       var sec = h("section", { class: "section", id: "sec-" + cat.id, "aria-labelledby": "h-" + cat.id }, head);
       head.querySelector("h2").id = "h-" + cat.id;
-      if (cat.configurador) sec.appendChild(buildRoll());
+      if (cat.configurador) sec.appendChild(buildTablaEntry());
       else {
         var ul = h("ul", { class: "list" });
         cat.items.forEach(function (it) { ul.appendChild(itemRow(it)); });
@@ -366,9 +352,11 @@
   function needsSheet(it) { return !!it.opciones || !!unidadesInfo(it.id) || quitables(it.id).length > 0; }
   function addBtn(it) {
     var label = "Agregar " + it.nombre + ", " + clp(it.precio) + (it.opciones || unidadesInfo(it.id) ? " (elegir opción)" : quitables(it.id).length ? " (personalizar)" : "");
+    var tabla = !!(C && Object.prototype.hasOwnProperty.call(C.tablas, it.id));
+    if (tabla) label = "Armar " + it.nombre + ", " + clp(it.precio) + " (elegir cada roll)";
     var add = h("button", { type: "button", class: "add", "aria-label": label, "data-label": label, "data-pid": it.id,
-      "aria-haspopup": needsSheet(it) ? "dialog" : null,
-      onclick: function () { needsSheet(it) ? openOptions(it) : addLine({ id: it.id }); } });
+      "aria-haspopup": tabla || needsSheet(it) ? "dialog" : null,
+      onclick: function () { tabla ? openTabla(it.id) : needsSheet(it) ? openOptions(it) : addLine({ id: it.id }); } });
     add.innerHTML = PLUS_SVG; // constante, sin datos
     add.appendChild(h("span", { class: "add__n", "aria-hidden": "true" }));
     return add;
@@ -527,109 +515,221 @@
   $("opt-minus").addEventListener("click", function () { optQty = Math.max(1, optQty - 1); updateOpt(); });
   $("opt-plus").addEventListener("click", function () { optQty = Math.min(50, optQty + 1); updateOpt(); });
 
-  // ---------- Arma tu roll ----------
-  var roll = { proteina: null, acomp: [], envoltura: null, extras: [] };
-  var step = 0;
-  var STEPS = [
-    { key: "proteina", label: "Proteína", q: "Elige la proteína", help: "Todas van con queso crema." },
-    { key: "acomp", label: "Relleno", q: "Agrega acompañamientos", help: "Elige hasta 2." },
-    { key: "envoltura", label: "Envoltura", q: "¿Cómo lo envolvemos?", help: "Algunas envolturas tienen costo adicional." },
-    { key: "extras", label: "Extras", q: "¿Algún extra?", help: "Opcional." }
-  ];
-  var B = {};
-  function buildRoll() {
-    if (!ROLL) return h("p", { class: "section__note", text: "Configurador no disponible." });
-    B.tabs = h("ol", { class: "builder__steps" });
-    STEPS.forEach(function (s, i) {
-      B.tabs.appendChild(h("li", null, h("button", { type: "button", class: "step-tab", "data-step": i, onclick: function () { goStep(i); } },
-        icon((L.iconosArmador || [])[i], "step-tab__ico"), h("span", null, h("b", { text: String(i + 1) }), " " + s.label))));
-    });
-    B.q = h("h3", { class: "builder__q", id: "roll-q" });
-    B.help = h("p", { class: "builder__help" });
-    B.opts = h("fieldset", { class: "opts", "aria-labelledby": "roll-q" });
-    B.summary = h("p", { class: "builder__summary", "aria-live": "polite" });
-    B.price = h("span", { class: "builder__price", "aria-live": "polite" });
-    B.back = h("button", { type: "button", class: "btn btn--ghost", text: "Atrás", onclick: function () { goStep(step - 1); } });
-    B.next = h("button", { type: "button", class: "btn btn--gold", id: "roll-next", onclick: nextStep });
-    var wrap = h("div", { class: "builder" }, B.tabs,
-      h("div", { class: "builder__panel" }, B.q, B.help, B.opts),
-      h("div", { class: "builder__bar" }, B.summary, B.price, B.back, B.next));
-    renderStep();
-    return wrap;
+  // ---------- Arma tu tabla: roll por roll ----------
+  var TB = null; // { id, rolls: [{relleno, envoltura, mejoras}], i: paso (0 tamaño, 1..n rolls, n+1 resumen), editing, qty }
+  var GRUPOS = ["Pollo", "Camarón", "Kanikama", "Veggie"];
+  function nRolls() { return TB && TB.id ? C.tablas[TB.id] : 0; }
+  function mejorasDef() { return (C.extras || []).concat(C.toppings || []); }
+  function premiumDe(nombre) { return (C.envolturasPremium || []).filter(function (e) { return e.nombre === nombre; })[0] || null; }
+  function grupoDe(r) { var w = r.split(" ")[0]; return GRUPOS.slice(0, 3).indexOf(w) >= 0 ? w : "Veggie"; }
+  function rollTxt(r, i) { return "Roll " + (i + 1) + ": " + r.relleno + " · " + r.envoltura + r.mejoras.map(function (m) { return " · + " + m; }).join(""); }
+  function rollExtra(r) {
+    var p = r.envoltura ? premiumDe(r.envoltura) : null, defs = mejorasDef();
+    return (p ? p.precio : 0) + r.mejoras.reduce(function (s, m) { var d = defs.filter(function (x) { return x.nombre === m; })[0]; return s + (d ? d.precio : 0); }, 0);
   }
-  function stepValid(i) {
-    var k = STEPS[i].key;
-    return k === "extras" || (k === "acomp" ? roll.acomp.length > 0 : !!roll[k]);
+  function tbExtras() { return TB.rolls.reduce(function (s, r) { return s + rollExtra(r); }, 0); }
+  function tbUnit() { return TB.id ? PRODUCTOS[TB.id].precio + tbExtras() : 0; }
+  function tbListo(r) { return !!(r.relleno && r.envoltura); }
+  function tbPrimerIncompleto() { for (var k = 0; k < TB.rolls.length; k++) if (!tbListo(TB.rolls[k])) return k + 1; return 0; }
+  function tbSetSize(id) {
+    var n = C.tablas[id];
+    TB.id = id;
+    while (TB.rolls.length < n) TB.rolls.push({ relleno: null, envoltura: null, mejoras: [] });
+    TB.rolls.length = n;
   }
-  function goStep(i) {
-    if (i < 0) return;
-    for (var j = 0; j < i; j++) if (!stepValid(j)) { i = j; break; }
-    step = i; renderStep();
+  function openTabla(id) {
+    if (!C) return;
+    if (id) { if (!TB || TB.id !== id) { TB = { id: null, rolls: [], i: 0, editing: false, qty: 1 }; tbSetSize(id); } }
+    else if (!TB) TB = { id: null, rolls: [], i: 0, editing: false, qty: 1 };
+    $("tabla-dialog").showModal();
+    tbGo(TB.i);
   }
-  function nextStep() {
-    if (!stepValid(step)) { toast(step === 1 ? "Elige al menos un acompañamiento" : "Elige una opción para seguir"); return; }
-    if (step < STEPS.length - 1) { goStep(step + 1); B.q.setAttribute("tabindex", "-1"); B.q.focus({ preventScroll: true }); return; }
-    addLine({ roll: roll });
-    roll = { proteina: null, acomp: [], envoltura: null, extras: [] };
-    step = 0; renderStep();
-  }
-  function renderStep() {
-    var s = STEPS[step];
-    B.q.textContent = s.q;
-    B.help.textContent = s.help;
-    B.opts.textContent = "";
-    var multi = s.key === "acomp" || s.key === "extras";
-    var src = s.key === "proteina" ? ROLL.proteinas.map(function (p) { return { v: p }; })
-      : s.key === "acomp" ? ROLL.acompanamientos.map(function (p) { return { v: p }; })
-      : s.key === "envoltura" ? ROLL.envolturas.map(function (e) { return { v: e.nombre, x: e.extra }; })
-      : ROLL.extras.map(function (e) { return { v: e.nombre, x: e.precio }; });
-    var none = null;
-    src.forEach(function (o) {
-      var checked = multi ? roll[s.key].indexOf(o.v) >= 0 : roll[s.key] === o.v;
-      var input = h("input", { type: multi ? "checkbox" : "radio", name: "roll-" + s.key, value: o.v, checked: checked,
-        disabled: s.key === "acomp" && !checked && roll.acomp.length >= 2,
-        onchange: function (e) {
-          if (multi) {
-            var arr = roll[s.key];
-            if (e.target.checked) arr.push(o.v); else arr.splice(arr.indexOf(o.v), 1);
-            if (s.key === "acomp") Array.prototype.forEach.call(B.opts.querySelectorAll("input"), function (inp) { inp.disabled = !inp.checked && arr.length >= 2; });
-            if (none) none.checked = arr.length === 0;
-          } else roll[s.key] = o.v;
-          updateRollBar();
-        } });
-      B.opts.appendChild(h("label", { class: "opt" }, input, h("span", null, o.v, o.x ? h("small", { text: "+" + clp(o.x) }) : null)));
-    });
-    if (s.key === "extras") {
-      // Opción explícita al final: seleccionada por defecto; elegir un extra la desmarca, marcarla limpia los extras.
-      none = h("input", { type: "checkbox", name: "roll-extras-none", value: "", checked: roll.extras.length === 0,
-        onchange: function () {
-          roll.extras = [];
-          Array.prototype.forEach.call(B.opts.querySelectorAll("input"), function (inp) { inp.checked = inp === none; });
-          updateRollBar();
-        } });
-      B.opts.appendChild(h("label", { class: "opt opt--none" }, none, h("span", { text: "Sin agregados" })));
+  function tbGo(i, dir) { TB.i = i; renderTb(dir); var q = $("tb-step").querySelector(".wiz__q"); if (q) q.focus({ preventScroll: true }); $("tabla-dialog").scrollTop = 0; }
+  // Valida la tabla ya resuelta: devuelve la línea normalizada o null si algo no calza con CORTES / MENU.
+  function tablaInfo(ref) {
+    if (!C || !ref || typeof ref.tabla !== "string" || !Array.isArray(ref.rolls)) return null;
+    var id = ref.tabla, own = Object.prototype.hasOwnProperty;
+    if (!own.call(C.tablas, id) || !own.call(PRODUCTOS, id) || ref.rolls.length !== C.tablas[id]) return null;
+    var defs = mejorasDef(), precio = PRODUCTOS[id].precio, out = [];
+    for (var k = 0; k < ref.rolls.length; k++) {
+      var r = ref.rolls[k], m = r && r.mejoras === undefined ? [] : r && r.mejoras;
+      if (!r || typeof r !== "object" || C.rellenos.indexOf(r.relleno) < 0 || !Array.isArray(m) || m.length > 8) return null;
+      var prem = premiumDe(r.envoltura);
+      if (C.envolturas.indexOf(r.envoltura) < 0 && !prem) return null;
+      if (prem) precio += prem.precio;
+      for (var j = 0; j < m.length; j++) {
+        var d = defs.filter(function (x) { return x.nombre === m[j]; })[0];
+        if (!d || m.indexOf(m[j]) !== j) return null;
+        precio += d.precio;
+      }
+      out.push({ relleno: r.relleno, envoltura: r.envoltura, mejoras: m.slice() });
     }
-    Array.prototype.forEach.call(B.tabs.querySelectorAll(".step-tab"), function (t, i) {
-      if (i === step) t.setAttribute("aria-current", "step"); else t.removeAttribute("aria-current");
-      t.classList.toggle("is-done", i < step || (i !== step && stepValid(i) && i !== 3));
-    });
-    B.back.hidden = step === 0;
-    updateRollBar();
+    return { key: "tabla:" + id + ":" + out.map(function (r) { return [r.relleno, r.envoltura, r.mejoras.join(",")].join("~"); }).join("/"),
+      id: id, tabla: id, rolls: out, nombre: PRODUCTOS[id].nombre, detalle: out.length + " rolls a elección", lineas: out.map(rollTxt),
+      sin: [], unidades: [], precio: precio };
   }
-  function updateRollBar() {
-    var env = ROLL.envolturas.filter(function (e) { return e.nombre === roll.envoltura; })[0];
-    var price = ROLL.precioBase + (env ? env.extra : 0) + ROLL.extras.filter(function (x) { return roll.extras.indexOf(x.nombre) >= 0; }).reduce(function (s, x) { return s + x.precio; }, 0);
-    B.price.textContent = clp(price);
-    var parts = [];
-    if (roll.proteina) parts.push(roll.proteina + " queso");
-    if (roll.acomp.length) parts.push(roll.acomp.join(" y ").toLowerCase());
-    if (roll.envoltura) parts.push("envoltura " + roll.envoltura.toLowerCase());
-    if (roll.extras.length) parts.push(roll.extras.join(", ").toLowerCase());
-    else if (step === STEPS.length - 1 && parts.length) parts.push("sin agregados");
-    B.summary.textContent = parts.length ? parts.join(" · ") : "Base " + clp(ROLL.precioBase) + ". Tu roll se arma aquí.";
-    var last = step === STEPS.length - 1;
-    B.next.textContent = last ? "Agregar al pedido" : "Siguiente";
-    B.next.setAttribute("aria-disabled", stepValid(step) ? "false" : "true");
+  function opcion(tipo, name, value, checked, onchange, extra) {
+    return h("label", { class: "opt" },
+      h("input", { type: tipo, name: name, value: value, checked: checked, onchange: onchange }),
+      h("span", null, value, extra ? h("small", { text: "+" + clp(extra) }) : null));
+  }
+  function tbLegend(ico, txt, hint) {
+    return h("legend", { class: "tb__legend" }, icon(ico, "tb__ico"), h("span", { text: txt }), hint ? h("small", { text: hint }) : null);
+  }
+  function renderTb(dir) {
+    var n = nRolls(), i = TB.i, last = n + 1, box = $("tb-step"), r = i >= 1 && i <= n ? TB.rolls[i - 1] : null;
+    box.textContent = "";
+    box.className = "wiz__step tb" + (dir && !reduceMotion ? " wiz__step--" + dir : "");
+    $("tb-back").hidden = i === 0;
+    $("tb-count").textContent = i === 0 ? "Tamaño" : i === last ? "Resumen" : "Roll " + i + " de " + n;
+    var dots = $("tb-dots"); dots.textContent = "";
+    for (var d = 1; d <= n; d++) dots.appendChild(h("li", { class: d < i || i === last ? "is-done" : d === i ? "is-on" : "" }));
+    $("tb-surprise").hidden = i === last;
+    if (i === 0) {
+      box.appendChild(h("h3", { class: "wiz__q", tabindex: "-1", text: "¿De qué tamaño es tu tabla?" }));
+      box.appendChild(h("p", { class: "wiz__hint", text: "Cada roll trae " + C.cortesPorRoll + " cortes y tú eliges el relleno y la envoltura de cada uno." }));
+      var fs = h("fieldset", { class: "choices" }, h("legend", { class: "sr-only", text: "Tamaño de la tabla" }));
+      Object.keys(C.tablas).filter(function (id) { return PRODUCTOS[id]; }).forEach(function (id) {
+        fs.appendChild(h("label", { class: "choice choice--card tb__size" },
+          h("input", { type: "radio", name: "tb-size", value: id, checked: TB.id === id, onchange: function () { tbSetSize(id); tbErr(""); tbFoot(); } }),
+          h("span", null, h("b", { text: C.tablas[id] * C.cortesPorRoll + " cortes" }), h("small", { text: C.tablas[id] + " rolls" })),
+          h("span", { class: "price", text: clp(PRODUCTOS[id].precio) })));
+      });
+      box.appendChild(fs);
+    } else if (r) {
+      box.appendChild(h("h3", { class: "wiz__q", tabindex: "-1", text: "Roll " + i + " de " + n }));
+      var now = h("p", { class: "tb__now", "aria-hidden": "true" });
+      function paintNow() { now.textContent = r.relleno || r.envoltura ? [r.relleno || "Falta el relleno", r.envoltura || "falta la envoltura"].join(" · ") : C.cortesPorRoll + " cortes. Elige relleno y envoltura."; }
+      paintNow();
+      box.appendChild(now);
+      // Relleno agrupado por proteína
+      var frel = h("fieldset", { class: "tb__set" }, tbLegend("palta", "Relleno"));
+      GRUPOS.forEach(function (g) {
+        var ops = C.rellenos.filter(function (x) { return grupoDe(x) === g; });
+        if (!ops.length) return;
+        frel.appendChild(h("p", { class: "tb__gh", text: g }));
+        var ul = h("div", { class: "opts" });
+        ops.forEach(function (x) { ul.appendChild(opcion("radio", "tb-relleno", x, r.relleno === x, function () { r.relleno = x; paintNow(); tbFoot(); })); });
+        frel.appendChild(ul);
+      });
+      box.appendChild(frel);
+      // Envoltura: incluidas y premium
+      var fenv = h("fieldset", { class: "tb__set" }, tbLegend("envoltura", "Envoltura"));
+      fenv.appendChild(h("p", { class: "tb__gh", text: "Incluidas" }));
+      var o1 = h("div", { class: "opts" });
+      C.envolturas.forEach(function (x) { o1.appendChild(opcion("radio", "tb-envoltura", x, r.envoltura === x, function () { r.envoltura = x; paintNow(); tbFoot(); })); });
+      fenv.appendChild(o1);
+      fenv.appendChild(h("p", { class: "tb__gh", text: "Premium, con costo" }));
+      var o2 = h("div", { class: "opts" });
+      (C.envolturasPremium || []).forEach(function (x) { o2.appendChild(opcion("radio", "tb-envoltura", x.nombre, r.envoltura === x.nombre, function () { r.envoltura = x.nombre; paintNow(); tbFoot(); }, x.precio)); });
+      fenv.appendChild(o2);
+      box.appendChild(fenv);
+      // Mejoras opcionales con precio (multi-selección) y "Sin mejoras" explícito
+      var fmej = h("fieldset", { class: "tb__set" }, tbLegend("chispa", "Mejoras", "Opcional"));
+      var o3 = h("div", { class: "opts" }), none;
+      function syncNone() { none.checked = r.mejoras.length === 0; }
+      none = h("input", { type: "checkbox", name: "tb-mejoras-none", value: "", checked: r.mejoras.length === 0,
+        onchange: function () {
+          r.mejoras = [];
+          Array.prototype.forEach.call(o3.querySelectorAll("input"), function (inp) { inp.checked = inp === none; });
+          tbFoot();
+        } });
+      o3.appendChild(h("label", { class: "opt opt--none" }, none, h("span", { text: "Sin mejoras" })));
+      mejorasDef().forEach(function (m) {
+        o3.appendChild(opcion("checkbox", "tb-mejoras", m.nombre, r.mejoras.indexOf(m.nombre) >= 0, function (e) {
+          if (e.target.checked) { if (r.mejoras.indexOf(m.nombre) < 0) r.mejoras.push(m.nombre); } else r.mejoras.splice(r.mejoras.indexOf(m.nombre), 1);
+          syncNone(); tbFoot();
+        }, m.precio));
+      });
+      fmej.appendChild(o3);
+      box.appendChild(fmej);
+    } else {
+      box.appendChild(h("h3", { class: "wiz__q", tabindex: "-1", text: "Revisa tu tabla" }));
+      box.appendChild(h("p", { class: "wiz__hint", text: PRODUCTOS[TB.id].nombre + " · " + clp(PRODUCTOS[TB.id].precio) + ". Toca “Cambiar” para volver a un roll." }));
+      var ol = h("ol", { class: "wiz__sum" });
+      TB.rolls.forEach(function (x, k) {
+        var ex = rollExtra(x);
+        ol.appendChild(h("li", null, h("div", { class: "wiz__row" },
+          h("div", null, h("b", { text: "Roll " + (k + 1) }),
+            h("span", { text: tbListo(x) ? x.relleno + " · " + x.envoltura + x.mejoras.map(function (m) { return " · + " + m; }).join("") : "Falta elegir" }),
+            ex ? h("small", { class: "tb__plus", text: "+" + clp(ex) }) : null),
+          h("button", { type: "button", class: "wiz__edit", text: "Cambiar", "aria-label": "Cambiar roll " + (k + 1), onclick: function () { TB.editing = true; tbGo(k + 1, "back"); } }))));
+      });
+      box.appendChild(ol);
+      box.appendChild(h("div", { class: "tb__sizechange" },
+        h("button", { type: "button", class: "wiz__edit", text: "Cambiar tamaño", onclick: function () { TB.editing = true; tbGo(0, "back"); } })));
+      var out = h("output", { "aria-label": "Cantidad de tablas", "aria-live": "polite", text: String(TB.qty) });
+      var minus = h("button", { type: "button", "aria-label": "Quitar una tabla", text: "−", disabled: TB.qty <= 1 });
+      var plus = h("button", { type: "button", "aria-label": "Agregar otra tabla", text: "+" });
+      function setQ(v) { TB.qty = Math.max(1, Math.min(50, v)); out.textContent = String(TB.qty); minus.disabled = TB.qty <= 1; plus.disabled = TB.qty >= 50; tbFoot(); }
+      minus.addEventListener("click", function () { setQ(TB.qty - 1); });
+      plus.addEventListener("click", function () { setQ(TB.qty + 1); });
+      box.appendChild(h("div", { class: "optqty" }, h("span", { id: "tb-qty-l", text: "Cantidad de tablas" }), h("div", { class: "qty", role: "group", "aria-labelledby": "tb-qty-l" }, minus, out, plus)));
+    }
+    box.appendChild(h("p", { id: "tb-err", class: "tb__err", role: "alert" }));
+    tbFoot();
+  }
+  function tbFoot() {
+    var n = nRolls(), i = TB.i, last = n + 1, next = $("tb-next"), ok;
+    var er = $("tb-err"); if (er) er.textContent = ""; // cualquier cambio válido borra el aviso
+    $("tb-total").textContent = TB.id ? clp(tbUnit() * (i === last ? TB.qty : 1)) : "—";
+    $("tb-surprise").setAttribute("aria-disabled", TB.id ? "false" : "true");
+    if (i === 0) { ok = !!TB.id; next.textContent = TB.editing && !tbPrimerIncompleto() ? "Ver resumen" : "Elegir rolls"; }
+    else if (i <= n) {
+      ok = tbListo(TB.rolls[i - 1]);
+      next.textContent = TB.editing || i === n ? (TB.editing && tbPrimerIncompleto() ? "Siguiente roll" : "Ver resumen") : "Siguiente roll";
+    } else { ok = TB.rolls.every(tbListo); next.textContent = "Agregar al pedido · " + clp(tbUnit() * TB.qty); }
+    next.setAttribute("aria-disabled", ok ? "false" : "true");
+  }
+  function tbErr(msg, focusSel) {
+    var e = $("tb-err"); if (e) e.textContent = msg;
+    var f = focusSel && $("tb-step").querySelector(focusSel); if (f) f.focus();
+  }
+  function tbNext() {
+    var n = nRolls(), i = TB.i;
+    if (i === 0) {
+      if (!TB.id) { tbErr("Elige el tamaño de la tabla para seguir.", "input[name=tb-size]"); return; }
+      var inc0 = tbPrimerIncompleto();
+      TB.editing ? tbGo(inc0 || n + 1, "next") : tbGo(1, "next");
+    } else if (i <= n) {
+      var r = TB.rolls[i - 1];
+      if (!r.relleno) { tbErr("Elige el relleno de este roll.", "input[name=tb-relleno]"); return; }
+      if (!r.envoltura) { tbErr("Elige la envoltura de este roll.", "input[name=tb-envoltura]"); return; }
+      if (TB.editing) { var inc = tbPrimerIncompleto(); if (!inc) TB.editing = false; tbGo(inc || n + 1, "next"); }
+      else tbGo(i + 1, "next");
+    } else {
+      if (!TB.rolls.every(tbListo)) { tbErr("Faltan rolls por completar.", ".wiz__edit"); return; }
+      addLine({ tabla: TB.id, rolls: TB.rolls.map(function (x) { return { relleno: x.relleno, envoltura: x.envoltura, mejoras: x.mejoras.slice() }; }), cantidad: TB.qty });
+      TB = null; $("tabla-dialog").close();
+    }
+  }
+  function tbBack() {
+    var n = nRolls();
+    if (TB.i === 0) return;
+    if (TB.editing) { TB.editing = false; tbGo(n + 1, "back"); return; }
+    tbGo(TB.i - 1, "back");
+  }
+  // Sorpréndeme: completa solo lo que falta (relleno y envoltura incluida); no agrega mejoras.
+  function tbSurprise() {
+    if (!TB.id) { tbErr("Elige primero el tamaño de la tabla.", "input[name=tb-size]"); return; }
+    function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+    TB.rolls.forEach(function (r) { if (!r.relleno) r.relleno = pick(C.rellenos); if (!r.envoltura) r.envoltura = pick(C.envolturas); });
+    TB.editing = false;
+    tbGo(nRolls() + 1, "next");
+    toast("Listo: completamos los rolls que faltaban");
+  }
+  $("tb-next").addEventListener("click", tbNext);
+  $("tb-back").addEventListener("click", tbBack);
+  $("tb-surprise").addEventListener("click", tbSurprise);
+  function buildTablaEntry() {
+    if (!C) return h("p", { class: "section__note", text: "Armador no disponible." });
+    return h("div", { class: "tentry" },
+      h("div", { class: "tentry__body" },
+        h("div", { class: "tentry__head" }, icon("tabla", "tentry__ico"), h("h3", { class: "tentry__t", text: "Roll por roll" })),
+        h("p", { class: "tentry__p", text: "Cada roll trae " + C.cortesPorRoll + " cortes. Elige el tamaño y, para cada roll, su relleno y su envoltura. Puedes sumar mejoras o dejar que te sorprendamos." }),
+        h("ol", { class: "tentry__steps" },
+          h("li", null, h("b", { text: "1" }), " Tamaño"), h("li", null, h("b", { text: "2" }), " Relleno y envoltura"), h("li", null, h("b", { text: "3" }), " Resumen"))),
+      h("button", { type: "button", class: "btn btn--gold", "aria-haspopup": "dialog", text: "Armar mi tabla", onclick: function () { openTabla(); } }));
   }
 
   // ---------- categoría activa ----------
@@ -855,7 +955,8 @@
       tipo: d ? "despacho" : "retiro",
       direccion: d ? dir : "",
       comuna: d ? comuna : "",
-      items: cart.map(function (l) { return { nombre: l.nombre, detalle: l.detalle.replace(/\n/g, " · "), sin: l.sin ? l.sin.slice() : [], unidades: (l.unidades || []).map(function (u) { return { opcion: u.opcion, sin: u.sin.slice() }; }), precio: l.precio, cantidad: l.cantidad }; }),
+      items: cart.map(function (l) { return { nombre: l.nombre, detalle: l.detalle.replace(/\n/g, " · "), sin: l.sin ? l.sin.slice() : [], unidades: (l.unidades || []).map(function (u) { return { opcion: u.opcion, sin: u.sin.slice() }; }), precio: l.precio, cantidad: l.cantidad,
+        rolls: l.tabla ? l.rolls.map(function (r) { return { relleno: r.relleno, envoltura: r.envoltura, mejoras: r.mejoras.slice() }; }) : undefined }; }),
       subtotal: sub,
       envio: env,
       total: sub + env,
@@ -876,6 +977,7 @@
     o.items.forEach(function (it) {
       lines.push("• " + it.cantidad + " x " + it.nombre + " — " + clp(it.precio * it.cantidad));
       if (it.detalle) (it.unidades && it.unidades.length ? it.detalle.split(" · ") : [it.detalle]).forEach(function (t) { lines.push("   " + t); });
+      (it.rolls || []).forEach(function (r, k) { lines.push("  " + rollTxt(r, k)); });
     });
     lines.push("", "Subtotal: " + clp(o.subtotal));
     if (o.tipo === "despacho") lines.push("Envío (" + o.comuna + "): " + clp(o.envio));
@@ -892,7 +994,7 @@
       : "Envíalo por WhatsApp para que el local lo confirme.";
     var ul = $("done-items"); ul.textContent = "";
     o.items.forEach(function (it) {
-      ul.appendChild(h("li", null, h("span", null, it.cantidad + " × " + it.nombre, it.detalle ? h("small", { text: it.unidades && it.unidades.length ? it.detalle.split(" · ").join("\n") : it.detalle }) : null), h("span", { text: clp(it.precio * it.cantidad) })));
+      ul.appendChild(h("li", null, h("span", null, it.cantidad + " × " + it.nombre, it.detalle ? h("small", { text: it.rolls ? [it.detalle].concat(it.rolls.map(rollTxt)).join("\n") : it.unidades && it.unidades.length ? it.detalle.split(" · ").join("\n") : it.detalle }) : null), h("span", { text: clp(it.precio * it.cantidad) })));
     });
     var dl = $("done-meta"); dl.textContent = "";
     function row(k, v, cls) { dl.appendChild(h("dt", { text: k })); dl.appendChild(h("dd", { class: cls, text: v })); }
@@ -922,7 +1024,7 @@
   function setupMotion() {
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce || !("IntersectionObserver" in window)) return;
-    var sel = ".section__head, .item, .builder, .picks__title, .picks__sub, .rail, .footer__inner > div, .footer__fine";
+    var sel = ".section__head, .item, .tentry, .picks__title, .picks__sub, .rail, .footer__inner > div, .footer__fine";
     var els = Array.prototype.slice.call(document.querySelectorAll(sel));
     var io = new IntersectionObserver(function (entries) {
       var k = 0;

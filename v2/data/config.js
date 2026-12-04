@@ -25,13 +25,11 @@ window.LOCAL = Object.assign(window.LOCAL || {}, {
   upsell: ["s1", "s2", "s4", "s6"],
 
   // Íconos de línea (definidos en app.js) por id de categoría. Una categoría sin ícono muestra su número.
-  // Disponibles: tabla, roll, handroll, ceviche, bowl, burger, ramen, empanada, papas, salsas, pez, palta, envoltura, chispa.
+  // Disponibles: tabla, roll, handroll, ceviche, bowl, burger, ramen, empanada, papas, salsas, vaso, pez, palta, envoltura, chispa.
   iconos: {
     tablas: "tabla", armatu: "roll", handrolls: "handroll", ceviche: "ceviche", gohan: "bowl",
-    burger: "burger", ramen: "ramen", empanadas: "empanada", bajon: "papas", extras: "salsas"
+    burger: "burger", ramen: "ramen", empanadas: "empanada", bajon: "papas", extras: "salsas", bebidas: "vaso"
   },
-  // Íconos de los 4 pasos de "Arma tu roll": proteína, relleno, envoltura, extras.
-  iconosArmador: ["pez", "palta", "envoltura", "chispa"],
 
   // Fotos opcionales (desactivadas). Rutas relativas dentro del sitio, ej. "img/tabla-40.webp".
   // hero: foto principal; productos: id de producto destacado → foto. Vacío = se usa la ilustración.

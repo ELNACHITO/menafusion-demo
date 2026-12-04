@@ -36,10 +36,23 @@
       tipo: o.tipo === "despacho" ? "despacho" : "retiro",
       direccion: str(o.direccion, 160), comuna: str(o.comuna, 60),
       items: o.items.slice(0, 60).filter(function (i) { return i && typeof i === "object"; }).map(function (i) {
-        return { nombre: str(i.nombre, 100), detalle: str(i.detalle, 200), sin: cleanSin(i.sin), unidades: cleanUnidades(i.unidades), precio: num(i.precio), cantidad: Math.min(99, Math.max(1, Math.floor(num(i.cantidad)) || 1)) };
+        return { nombre: str(i.nombre, 100), detalle: str(i.detalle, 200), sin: cleanSin(i.sin), unidades: cleanUnidades(i.unidades), rolls: cleanRolls(i.rolls), precio: num(i.precio), cantidad: Math.min(99, Math.max(1, Math.floor(num(i.cantidad)) || 1)) };
       }),
       subtotal: num(o.subtotal), envio: num(o.envio), total: num(o.total), pago: str(o.pago, 60), nota: str(o.nota, 300)
     };
+  }
+  // Rolls de tabla: cada dato se valida contra window.CORTES; lo que no calza queda null ("dato no válido").
+  function cleanRolls(v) {
+    var C = window.CORTES;
+    if (!Array.isArray(v) || v.length > 10 || !C) return [];
+    var prem = (C.envolturasPremium || []).map(function (e) { return e.nombre; });
+    var mej = (C.extras || []).concat(C.toppings || []).map(function (e) { return e.nombre; });
+    function ok(s, lista) { if (typeof s !== "string") return null; s = s.trim().slice(0, 60); return lista.indexOf(s) > -1 ? s : null; }
+    return v.map(function (r) {
+      r = r && typeof r === "object" ? r : {};
+      var m = Array.isArray(r.mejoras) && r.mejoras.length <= 10 ? r.mejoras.map(function (x) { return ok(x, mej); }) : (r.mejoras === undefined ? [] : [null]);
+      return { relleno: ok(r.relleno, C.rellenos || []), envoltura: ok(r.envoltura, (C.envolturas || []).concat(prem)), mejoras: m };
+    });
   }
   function load() {
     try {
@@ -79,6 +92,10 @@
       return "<li><span>" + esc(i.cantidad) + "× " + esc(i.nombre) + (i.detalle ? "<small>" + esc(i.detalle) + "</small>" : "") +
         (i.unidades && i.unidades.length ? '<ol class="uni">' + i.unidades.map(function (u, n) {
           return "<li>" + (n + 1) + " · " + esc(u.opcion) + (u.sin.length ? ' — <b class="sin">' + u.sin.map(function (s) { return "SIN " + esc(s.toUpperCase()); }).join(" · ") + "</b>" : "") + "</li>";
+        }).join("") + "</ol>" : "") +
+        (i.rolls && i.rolls.length ? '<ol class="rolls">' + i.rolls.map(function (r, n) {
+          function d(x) { return x === null ? '<em class="inv">dato no válido</em>' : esc(x); }
+          return "<li><b>Roll " + (n + 1) + ":</b> " + d(r.relleno) + " · " + d(r.envoltura) + r.mejoras.map(function (x) { return ' · <span class="mej">+ ' + d(x) + "</span>"; }).join("") + "</li>";
         }).join("") + "</ol>" : "") +
         (i.sin && i.sin.length ? '<b class="sin">' + i.sin.map(function (s) { return "SIN " + esc(s.toUpperCase()); }).join(" · ") + "</b>" : "") +
         "</span><span>" + clp(i.precio * i.cantidad) + "</span></li>";
