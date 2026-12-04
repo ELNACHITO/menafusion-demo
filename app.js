@@ -31,6 +31,45 @@
     return el;
   }
   var PLUS_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
+  // Íconos de línea propios (24×24, trazo currentColor). Se dibujan con createElementNS, sin innerHTML.
+  var ICONOS = {
+    tabla: [["path", "M2.5 16.5h19M4 16.5V19h16v-2.5"], ["circle", 7, 12, 2.6], ["circle", 12, 12, 2.6], ["circle", 17, 12, 2.6], ["circle", 7, 12, .7], ["circle", 12, 12, .7], ["circle", 17, 12, .7]],
+    roll: [["circle", 12, 12, 9], ["circle", 12, 12, 6], ["path", "M10 11.5c.8-1.6 3.2-1.6 4 0-.8 1.8-3.2 1.8-4 0z"], ["path", "M5 8.5l.6.4M18.4 15.1l.6.4M16 4.8l-.3.6"]],
+    handroll: [["path", "M5 7.5c3.5-2.5 10.5-2.5 14 0L11 21z"], ["path", "M6.5 6.8c.8-2 2.6-2.6 3.8-1.2 1.2-1.6 3.2-1.4 4 .2 1-1 2.6-.6 3 .8"], ["path", "M9.5 11l4.5 1.5M8.5 14l3.5 1.2"]],
+    ceviche: [["path", "M3 12h18a9 8 0 0 1-18 0z"], ["path", "M9 20.2h6"], ["path", "M14 12a3.6 3.6 0 0 1 7-1.4"], ["path", "M17.5 9v3"], ["path", "M6 12V9.5h3V12M10 9l1.5-2 2 1.5"]],
+    bowl: [["path", "M3 12h18a9 8 0 0 1-18 0z"], ["path", "M9 20.2h6"], ["path", "M5.5 12c.8-2.5 3.5-3.6 6.5-3.6s5.7 1.1 6.5 3.6"], ["path", "M13 2.5l8 5.5M11.5 4l8 5.5"]],
+    burger: [["path", "M4 10.5a8 6.5 0 0 1 16 0z"], ["path", "M3 13.5c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0 3 1 4.5 0"], ["path", "M4 16.5h16v.8a2.2 2.2 0 0 1-2.2 2.2H6.2A2.2 2.2 0 0 1 4 17.3z"], ["path", "M9 7.5h.01M12.5 6.5h.01M15 8h.01"]],
+    ramen: [["path", "M2.5 12h19a9.5 8.5 0 0 1-19 0z"], ["path", "M9 20.4h6"], ["path", "M6 12c.6-2 1.6-2 2.2 0s1.6 2 2.2 0 1.6-2 2.2 0"], ["path", "M14 11l3-8.5M17 11l4-7.5"], ["circle", 6.5, 8.5, 1.5]],
+    empanada: [["path", "M3 16a9 8.5 0 0 1 18 0z"], ["path", "M6.5 16a5.5 5 0 0 1 11 0"], ["path", "M3.8 12l1.7.7M6 8.6l1.2 1.4M9.3 6.4l.6 1.7M14.7 6.4l-.6 1.7M18 8.6l-1.2 1.4M20.2 12l-1.7.7"]],
+    papas: [["path", "M5.5 10.5h13L17 21H7z"], ["path", "M8 10.5V4.5M10.7 10.5V3M13.4 10.5V4M16 10.5V5.5"], ["path", "M9.5 14.5a2.5 2.5 0 0 0 5 0"]],
+    salsas: [["path", "M10 2.5h4V5l2 3v11.5a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V8l2-3z"], ["path", "M8 11.5h8M8 16h8"]],
+    pez: [["path", "M2.5 12c3-4.8 10-5.8 14.5 0-4.5 5.8-11.5 4.8-14.5 0z"], ["path", "M17 12l4.5-3.8v7.6z"], ["circle", 7, 11.2, .6], ["path", "M11 9.2c.8 1.8.8 3.8 0 5.6"]],
+    palta: [["path", "M12 2.8c-3 0-5.2 5.8-6.2 9.8a6.2 6.2 0 0 0 12.4 0c-1-4-3.2-9.8-6.2-9.8z"], ["circle", 12, 14.8, 2.6]],
+    envoltura: [["circle", 12, 12, 9], ["path", "M12 12a1.5 1.5 0 0 1 3 0 3 3 0 0 1-6 0 4.5 4.5 0 0 1 9 0 6 6 0 0 1-12 0"]],
+    chispa: [["path", "M11 4c.7 3.8 3.2 6.3 7 7-3.8.7-6.3 3.2-7 7-.7-3.8-3.2-6.3-7-7 3.8-.7 6.3-3.2 7-7z"], ["path", "M19 2.5v4M17 4.5h4"]]
+  };
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function icon(name, cls) {
+    var def = ICONOS[name];
+    if (!def) return null;
+    var svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    svg.setAttribute("class", "ico" + (cls ? " " + cls : ""));
+    def.forEach(function (d) {
+      var el = document.createElementNS(SVGNS, d[0]);
+      if (d[0] === "path") el.setAttribute("d", d[1]);
+      else { el.setAttribute("cx", d[1]); el.setAttribute("cy", d[2]); el.setAttribute("r", d[3]); }
+      svg.appendChild(el);
+    });
+    return svg;
+  }
+  function iconFor(catId, cls) { return icon((L.iconos || {})[catId], cls); }
+  // Solo rutas relativas a imágenes del propio sitio (la CSP además limita img-src a 'self').
+  function safeImg(src) {
+    return typeof src === "string" && /^[\w\-\/]+\.(jpe?g|png|webp|avif)$/i.test(src) && src.indexOf("..") < 0 && src.charAt(0) !== "/" ? src : null;
+  }
   function store(key, val) {
     try {
       if (val === undefined) return JSON.parse(localStorage.getItem(key) || "null");
@@ -75,6 +114,12 @@
     $("footer-logo").textContent = L.logo || L.nombre || "";
     $("footer-addr").textContent = L.direccion || "";
     $("footer-fine").textContent = "Sitio de demostración preparado como propuesta, no oficial. " + (L.fuenteCarta || "");
+    var heroFoto = safeImg((L.fotos || {}).hero);
+    if (heroFoto) {
+      var art = document.querySelector(".hero__art");
+      var img = h("img", { class: "hero__foto", src: heroFoto, alt: L.eslogan || L.nombre || "", onerror: function () { img.replaceWith(art); } });
+      art.replaceWith(img);
+    }
     var ig = $("ig-link");
     if (L.instagram) { ig.href = L.instagram; ig.textContent = "Instagram " + (L.instagramUsuario || ""); }
     else ig.parentNode.hidden = true;
@@ -217,10 +262,10 @@
     MENU.forEach(function (cat, i) {
       var num = pad(i + 1);
       nav.appendChild(h("li", null, h("a", { class: "chip", href: "#sec-" + cat.id, "data-sec": cat.id },
-        h("span", { class: "chip__n", "aria-hidden": "true", text: num }), cat.nombre)));
+        iconFor(cat.id, "chip__ico") || h("span", { class: "chip__n", "aria-hidden": "true", text: num }), cat.nombre)));
       var n = cat.configurador ? null : (cat.items || []).length;
       var head = h("div", { class: "section__head" },
-        h("span", { class: "section__num", "aria-hidden": "true", text: num }),
+        h("span", { class: "section__mark", "aria-hidden": "true" }, h("span", { class: "section__num", text: num }), iconFor(cat.id, "section__ico")),
         h("h2", { class: "section__title", text: cat.nombre }),
         h("p", { class: "section__meta", text: cat.configurador ? "Paso a paso" : n + (n === 1 ? " opción" : " opciones") }));
       var sec = h("section", { class: "section", id: "sec-" + cat.id, "aria-labelledby": "h-" + cat.id }, head);
@@ -239,11 +284,13 @@
       "aria-haspopup": it.opciones ? "dialog" : null,
       onclick: function () { it.opciones ? openOptions(it) : addLine({ id: it.id }); } });
     add.innerHTML = PLUS_SVG; // constante, sin datos
+    var foto = it.destacado ? safeImg(((L.fotos || {}).productos || {})[it.id]) : null;
     var tags = null;
     if (it.destacado || it.antes) {
       tags = h("p", { class: "tag" + (it.destacado ? "" : " tag--sale"), text: it.destacado ? "Destacado" : "Oferta" });
     }
-    return h("li", { class: "item" + (it.destacado ? " item--hot" : "") },
+    return h("li", { class: "item" + (it.destacado ? " item--hot" : "") + (foto ? " item--foto" : "") },
+      foto ? h("img", { class: "item__foto", src: foto, alt: it.nombre, loading: "lazy", width: "96", height: "96", onerror: function (e) { e.target.remove(); } }) : null,
       h("div", null,
         tags,
         h("div", { class: "item__line" },
@@ -282,7 +329,7 @@
     B.tabs = h("ol", { class: "builder__steps" });
     STEPS.forEach(function (s, i) {
       B.tabs.appendChild(h("li", null, h("button", { type: "button", class: "step-tab", "data-step": i, onclick: function () { goStep(i); } },
-        h("b", { text: String(i + 1) }), s.label)));
+        icon((L.iconosArmador || [])[i], "step-tab__ico"), h("span", null, h("b", { text: String(i + 1) }), " " + s.label))));
     });
     B.q = h("h3", { class: "builder__q", id: "roll-q" });
     B.help = h("p", { class: "builder__help" });

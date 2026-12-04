@@ -19,5 +19,21 @@ window.LOCAL = Object.assign(window.LOCAL || {}, {
     textoSuave: "#b9ab9b",
     sobreAcento: "#1a0f06"
   },
-  fuentes: { logo: "Great Vibes", titulos: "Cormorant Garamond", texto: "Inter" }
+  fuentes: { logo: "Great Vibes", titulos: "Cormorant Garamond", texto: "Inter" },
+
+  // Íconos de línea (definidos en app.js) por id de categoría. Una categoría sin ícono muestra su número.
+  // Disponibles: tabla, roll, handroll, ceviche, bowl, burger, ramen, empanada, papas, salsas, pez, palta, envoltura, chispa.
+  iconos: {
+    tablas: "tabla", armatu: "roll", handrolls: "handroll", ceviche: "ceviche", gohan: "bowl",
+    burger: "burger", ramen: "ramen", empanadas: "empanada", bajon: "papas", extras: "salsas"
+  },
+  // Íconos de los 4 pasos de "Arma tu roll": proteína, relleno, envoltura, extras.
+  iconosArmador: ["pez", "palta", "envoltura", "chispa"],
+
+  // Fotos opcionales (desactivadas). Rutas relativas dentro del sitio, ej. "img/tabla-40.webp".
+  // hero: foto principal; productos: id de producto destacado → foto. Vacío = se usa la ilustración.
+  fotos: {
+    hero: "",
+    productos: {}
+  }
 });
