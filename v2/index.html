@@ -98,13 +98,21 @@
       </div>
       <p class="sheet__sub" id="opt-sub"></p>
       <ul class="sheet__trae" id="opt-trae" hidden aria-label="Qué trae"></ul>
+      <div class="wiz" id="opt-wiz" hidden>
+        <div class="wiz__top">
+          <button type="button" class="wiz__back" id="wiz-back">← Volver</button>
+          <ol class="wiz__dots" id="wiz-dots" aria-hidden="true"></ol>
+          <span class="wiz__count" id="wiz-count" aria-live="polite"></span>
+        </div>
+        <div class="wiz__step" id="wiz-step"></div>
+      </div>
       <fieldset class="choices" id="opt-choices"><legend class="sr-only">Opciones</legend></fieldset>
       <fieldset class="quitar" id="opt-quitar" hidden>
         <legend class="quitar__t">¿Quieres quitar algo?</legend>
         <p class="quitar__s">Toca lo que no te guste y lo preparamos sin eso.</p>
         <div class="chips" id="opt-chips"></div>
       </fieldset>
-      <div class="optqty">
+      <div class="optqty" id="opt-qtybox">
         <span id="opt-qty-l">Cantidad</span>
         <div class="qty" role="group" aria-labelledby="opt-qty-l">
           <button type="button" id="opt-minus" aria-label="Quitar uno">−</button>
@@ -112,7 +120,7 @@
           <button type="button" id="opt-plus" aria-label="Agregar uno">+</button>
         </div>
       </div>
-      <div class="sheet__foot">
+      <div class="sheet__foot" id="opt-foot">
         <button class="btn btn--gold btn--block" id="opt-add" type="submit" value="add">Agregar</button>
       </div>
     </form>

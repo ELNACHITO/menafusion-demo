@@ -1,7 +1,7 @@
 // Marca y textos del local. Extiende window.LOCAL (definido en menu.js) sin editarlo.
 // Para adaptar la demo a otro local: cambia menu.js (carta, horario, comunas, WhatsApp) y este archivo (marca).
 window.LOCAL = Object.assign(window.LOCAL || {}, {
-  logo: "Mena Fusión",                       // texto del logo manuscrito
+  logo: "Mena Fusión",                       // texto del logo (cursiva serif)
   eslogan: "Los mejores sushis de la zona",
   bajada: "Sushi y cocina fusión",           // línea pequeña sobre el logo
   zonaTexto: "Despacho a La Serena, Coquimbo, Tierras Blancas y La Florida · Retiro en local",
@@ -19,7 +19,7 @@ window.LOCAL = Object.assign(window.LOCAL || {}, {
     textoSuave: "#b9ab9b",
     sobreAcento: "#1a0f06"
   },
-  fuentes: { logo: "Great Vibes", titulos: "Cormorant Garamond", texto: "Inter" },
+  fuentes: { logo: "Cormorant Garamond", logoCursiva: true, logoPeso: 600, logoEspaciado: "0.01em", titulos: "Cormorant Garamond", texto: "Inter" },
 
   // Sugerencias del carrito (ids de producto de menu.js): salsas y extras. Vacío = sin sugerencias.
   upsell: ["s1", "s2", "s4", "s6"],

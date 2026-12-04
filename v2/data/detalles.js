@@ -1,6 +1,7 @@
 // Descripciones e ingredientes quitables por producto (id de menu.js).
 // TEXTO DE EJEMPLO para la demo: el local debe confirmar ingredientes reales.
 // `trae`: composición que se lista al personalizar (opcional).
+// `unidades`: N + `opcionesUnidad`: la promo se elige una unidad por paso (reemplaza `opciones` de menu.js).
 // `quitar`: ingredientes que el cliente puede pedir "sin". Vacío o ausente = no se modifica.
 window.DETALLES = {
   t20: { desc: "Para 1 o 2 personas: 2 rolls de 10, uno en panko y uno de salmón.", trae: ["10 cortes · Panko pollo queso cebollín", "10 cortes · Sésamo salmón queso palta"], quitar: ["Palta", "Cebollín", "Queso crema"] },
@@ -15,8 +16,8 @@ window.DETALLES = {
   rcarne: { desc: "Roll de carne con queso crema y cebollín, 10 cortes.", quitar: ["Queso crema", "Cebollín"] },
   rsalmon: { desc: "Roll de salmón fresco con queso crema y palta, 10 cortes.", quitar: ["Queso crema", "Palta"] },
   h1: { desc: "Cono de arroz y nori relleno, apanado en panko y frito al momento.", quitar: ["Cebollín", "Queso crema"] },
-  h2: { desc: "Dos conos apanados en panko, crujientes por fuera y cremosos por dentro.", quitar: ["Cebollín", "Queso crema"] },
-  h3: { desc: "Tres conos apanados en panko: la promo para compartir.", quitar: ["Cebollín", "Queso crema"] },
+  h2: { desc: "Dos conos apanados en panko, crujientes por fuera y cremosos por dentro.", unidades: 2, unidadNombre: "Handroll", opcionesUnidad: ["Pollo queso cebollín", "Kanikama queso cebollín"], quitar: ["Cebollín", "Queso crema"] },
+  h3: { desc: "Tres conos apanados en panko: la promo para compartir.", unidades: 3, unidadNombre: "Handroll", opcionesUnidad: ["Pollo queso cebollín", "Kanikama queso cebollín"], quitar: ["Cebollín", "Queso crema"] },
   cv1: { desc: "Reineta fresca en limón, cebolla morada, cilantro y ají.", quitar: ["Cebolla morada", "Cilantro", "Ají"] },
   cv2: { desc: "Camarón en leche de tigre con cebolla morada, cilantro y ají.", quitar: ["Cebolla morada", "Cilantro", "Ají"] },
   cv3: { desc: "Salmón en limón, cebolla morada, cilantro y un toque de ají.", quitar: ["Cebolla morada", "Cilantro", "Ají"] },
