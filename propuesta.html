@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Propuesta</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="propuesta.css">
+</head>
+<body class="prop">
+  <div class="demo-banner" role="note">Propuesta comercial</div>
+  <main class="prop__wrap">
+    <header class="prop__head">
+      <p class="prop__kicker">Propuesta para</p>
+      <h1 class="logo" id="p-logo"></h1>
+      <p class="prop__lead">Tu propia carta y sistema de pedidos en línea. Sin comisión por pedido.</p>
+    </header>
+
+    <section class="prop__sec">
+      <span class="prop__num">01</span>
+      <div>
+        <h2>Lo que pasa hoy</h2>
+        <ul class="prop__list">
+          <li>Cada pedido por app de delivery deja entre un 20 y un 30 % en comisiones.</li>
+          <li>Los pedidos por WhatsApp se arman a mano, uno por uno, justo en la hora punta.</li>
+          <li>La carta vive en imágenes de Instagram: cuesta leerla, actualizarla y no aparece en Google.</li>
+          <li>"Arma tu roll", su sello, solo se puede pedir conversando.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="prop__sec">
+      <span class="prop__num">02</span>
+      <div>
+        <h2>Lo que reciben</h2>
+        <ul class="prop__list">
+          <li>Página propia con la carta completa, ordenada y siempre al día.</li>
+          <li>Carrito, despacho por comuna o retiro en local, con pedido mínimo y costo de envío.</li>
+          <li>El pedido llega a su WhatsApp ya armado: productos, total, dirección y forma de pago.</li>
+          <li>"Arma tu roll" paso a paso, con precio en vivo.</li>
+          <li>Panel del local para seguir cada pedido: nuevo, preparando, listo, entregado.</li>
+          <li>Funciona en celular, tablet y computador. Estado abierto/cerrado según su horario.</li>
+        </ul>
+        <p class="prop__links"><a href="index.html">Ver la carta demo</a> · <a href="panel.html">Ver el panel del local</a></p>
+      </div>
+    </section>
+
+    <section class="prop__sec">
+      <span class="prop__num">03</span>
+      <div>
+        <h2>Cuánto se ahorra</h2>
+        <p class="prop__muted">Mueve los valores y mira cuánto queda en el local en vez de en la app.</p>
+        <div class="calc">
+          <label>Pedidos al mes por la web <output id="o-ped"></output>
+            <input type="range" id="c-ped" min="20" max="600" step="10" value="150"></label>
+          <label>Ticket promedio <output id="o-tic"></output>
+            <input type="range" id="c-tic" min="5000" max="40000" step="500" value="15000"></label>
+          <label>Comisión de la app <output id="o-com"></output>
+            <input type="range" id="c-com" min="10" max="35" step="1" value="25"></label>
+          <div class="calc__res">
+            <span>Ahorro mensual estimado</span>
+            <strong id="r-mes"></strong>
+            <span id="r-anio" class="prop__muted"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="prop__sec">
+      <span class="prop__num">04</span>
+      <div>
+        <h2>Inversión</h2>
+        <div class="planes">
+          <article class="plan">
+            <h3>Puesta en marcha</h3>
+            <p class="plan__precio" id="pl-inicio"></p>
+            <p class="prop__muted">Pago único. Sitio con su carta, dominio propio y ficha en Google Maps.</p>
+          </article>
+          <article class="plan">
+            <h3>Mantención</h3>
+            <p class="plan__precio" id="pl-mes"></p>
+            <p class="prop__muted">Mensual. Hosting, cambios de precios y promociones, soporte.</p>
+          </article>
+        </div>
+        <p class="prop__muted" id="pl-retorno"></p>
+      </div>
+    </section>
+  </main>
+  <script src="data/menu.js"></script>
+  <script src="data/config.js"></script>
+  <script src="propuesta.js"></script>
+</body>
+</html>
