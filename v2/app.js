@@ -760,6 +760,54 @@
     if (/^56\d{9}$/.test(d)) d = d.slice(2);
     return /^[2-9]\d{8}$/.test(d) ? "+56" + d : null;
   }
+  // Teléfono: prefijo fijo "+56 9" fuera del input; el input muestra "XXXX XXXX".
+  function telDigits(v) { return String(v || "").replace(/\D/g, "").slice(0, 8); }
+  function telFromPasted(t) {
+    var d = String(t || "").replace(/\D/g, "");
+    if (d.indexOf("0056") === 0) d = d.slice(2);
+    if (d.length >= 10 && d.indexOf("56") === 0) d = d.slice(2);
+    if (d.length === 9 && d.charAt(0) === "9") d = d.slice(1);
+    return d.slice(0, 8);
+  }
+  function telFmt(d) { return d.length > 4 ? d.slice(0, 4) + " " + d.slice(4) : d; }
+  function telSet(el, digits, nBefore) {
+    el.value = telFmt(digits);
+    var pos = nBefore > 4 ? nBefore + 1 : nBefore;
+    try { el.setSelectionRange(pos, pos); } catch (e) {}
+  }
+  function initTel() {
+    var el = $("co-tel");
+    el.addEventListener("input", function (ev) {
+      var caret = el.selectionStart == null ? el.value.length : el.selectionStart;
+      var before = el.value.slice(0, caret).replace(/\D/g, "").length;
+      var raw = el.value.replace(/\D/g, "");
+      // autocompletado o texto largo: normaliza como un teléfono completo
+      var typed = ev && /^(insertText|deleteContent|deleteByCut|insertCompositionText|historyUndo)/.test(ev.inputType || "x");
+      var d = raw.length > 8 && !typed ? telFromPasted(raw) : raw.slice(0, 8);
+      if (raw.length > 8 && !typed) before = d.length;
+      telSet(el, d, Math.min(before, d.length));
+    });
+    el.addEventListener("paste", function (e) {
+      var t = (e.clipboardData || window.clipboardData).getData("text");
+      e.preventDefault();
+      var full = telFromPasted(t), raw = String(t).replace(/\D/g, "");
+      var s = el.selectionStart || 0, en = el.selectionEnd || 0, cur = el.value;
+      var d, n;
+      if (raw.length > 8 || (raw.length === 8 && s === 0 && en === cur.length)) { d = full; n = d.length; }
+      else {
+        var a = cur.slice(0, s).replace(/\D/g, ""), z = cur.slice(en).replace(/\D/g, "");
+        d = (a + raw + z).slice(0, 8); n = Math.min(a.length + raw.length, d.length);
+      }
+      telSet(el, d, n);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    el.addEventListener("keydown", function (e) {
+      var s = el.selectionStart, en = el.selectionEnd;
+      if (s !== en) return;
+      if (e.key === "Backspace" && s > 0 && el.value.charAt(s - 1) === " ") el.setSelectionRange(s - 1, s - 1);
+      else if (e.key === "Delete" && el.value.charAt(s) === " ") el.setSelectionRange(s + 1, s + 1);
+    });
+  }
   function newId(orders) {
     var used = {}; orders.forEach(function (o) { used[o.id] = 1; });
     for (var i = 0; i < 50; i++) {
@@ -782,13 +830,13 @@
     }
     if (f1) { showStep(1); f1.focus(); return; }
     var nombre = clean($("co-nombre").value, LIM.nombre);
-    var tel = normPhone($("co-tel").value);
+    var tel = normPhone("+569" + telDigits($("co-tel").value));
     var dir = clean($("co-dir").value, LIM.direccion);
     var comuna = $("co-comuna").value;
     var ok = true, first = null;
     function chk(valid, el) { if (!valid) { ok = false; first = first || el; } }
     chk(fieldErr("nombre", $("co-nombre"), nombre.length < 2 ? "Escribe tu nombre." : ""), $("co-nombre"));
-    chk(fieldErr("telefono", $("co-tel"), tel ? "" : "Ingresa un teléfono chileno válido, ej. +56 9 1234 5678."), $("co-tel"));
+    chk(fieldErr("telefono", $("co-tel"), tel ? "" : "El teléfono debe tener 8 números después de +56 9, por ejemplo 1234 5678."), $("co-tel"));
     if (!cart.length) ok = false;
     if (!ok) { if (first) first.focus(); return; }
     var btn = $("co-submit");
@@ -859,6 +907,7 @@
 
   // ---------- inicio ----------
   applyBrand();
+  initTel();
   renderStatus();
   setInterval(renderStatus, 60000);
   renderHours();

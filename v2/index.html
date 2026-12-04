@@ -200,7 +200,8 @@
         </label>
         <label class="field">
           <span class="field__label">Teléfono</span>
-          <input name="telefono" id="co-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="+56 9 1234 5678" maxlength="16" required>
+          <span class="telbox"><span class="telbox__pre" aria-hidden="true">+56 9</span><input name="telefono" id="co-tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="1234 5678" aria-describedby="hint-tel err-telefono" required></span>
+          <span class="field__hint" id="hint-tel">Ej: +569 1234 5678. El +56 9 ya está puesto, escribe solo los 8 números.</span>
           <span class="field__err" id="err-telefono"></span>
         </label>
 

@@ -13,6 +13,17 @@
   var map = { fondo: "--bg", superficie: "--surface", superficie2: "--surface-2", acento: "--gold", acentoClaro: "--gold-hi", brasa: "--ember", texto: "--text", textoSuave: "--muted" };
   Object.keys(map).forEach(function (k) { if (c[k]) root.setProperty(map[k], c[k]); });
 
+  var f = L.fuentes || {};
+  if (f.logo) {
+    root.setProperty("--script", '"' + f.logo + '", Georgia, serif');
+    root.setProperty("--logo-style", f.logoCursiva ? "italic" : "normal");
+    root.setProperty("--logo-weight", String(f.logoPeso || 400));
+    root.setProperty("--logo-track", f.logoEspaciado || "0");
+    var lk = document.createElement("link"); lk.rel = "stylesheet";
+    lk.href = "https://fonts.googleapis.com/css2?family=" + encodeURIComponent(f.logo) + ":ital,wght@" + (f.logoCursiva ? 1 : 0) + "," + (f.logoPeso || 400) + "&display=swap";
+    document.head.appendChild(lk);
+  }
+
   $("pl-inicio").textContent = clp(PRECIO_INICIO);
   $("pl-mes").textContent = clp(PRECIO_MES) + " / mes";
 

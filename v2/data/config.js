@@ -19,7 +19,7 @@ window.LOCAL = Object.assign(window.LOCAL || {}, {
     textoSuave: "#b9ab9b",
     sobreAcento: "#1a0f06"
   },
-  fuentes: { logo: "Cormorant Garamond", logoCursiva: true, logoPeso: 600, logoEspaciado: "0.01em", titulos: "Cormorant Garamond", texto: "Inter" },
+  fuentes: { logo: "Bodoni Moda", logoCursiva: true, logoPeso: 600, logoEspaciado: "0", titulos: "Cormorant Garamond", texto: "Inter" },
 
   // Sugerencias del carrito (ids de producto de menu.js): salsas y extras. Vacío = sin sugerencias.
   upsell: ["s1", "s2", "s4", "s6"],
