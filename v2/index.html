@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Carta y pedidos</title>
+  <meta name="description" content="Carta y pedidos en línea: despacho y retiro.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#carta">Saltar a la carta</a>
+  <div class="demo-banner" role="note">Demo de propuesta · sitio no oficial</div>
+
+  <header class="hero">
+    <div class="hero__glow" aria-hidden="true"></div>
+    <div class="hero__inner">
+      <div class="hero__text">
+        <p class="hero__kicker" id="hero-kicker"></p>
+        <h1 class="logo" id="hero-logo"></h1>
+        <p class="hero__slogan" id="hero-slogan"></p>
+        <p class="status" id="status" aria-live="polite"><span class="status__dot" aria-hidden="true"></span><span id="status-text">Revisando horario…</span></p>
+        <p class="hero__addr">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+          <span id="hero-addr"></span>
+        </p>
+        <div class="hero__cta">
+          <a class="btn btn--gold" href="#carta">Ver carta</a>
+          <a class="btn btn--ghost" href="#sec-armatu">Arma tu roll</a>
+        </div>
+        <ul class="facts" id="hero-facts" aria-label="Datos del pedido"></ul>
+        <p class="hero__meta" id="hero-meta"></p>
+      </div>
+      <svg class="hero__art" viewBox="0 0 240 240" aria-hidden="true">
+        <defs>
+          <radialGradient id="ember" cx="50%" cy="55%" r="50%">
+            <stop offset="0" class="art-ember" stop-opacity=".55"/>
+            <stop offset=".6" class="art-ember" stop-opacity=".12"/>
+            <stop offset="1" class="art-ember" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="120" cy="125" r="118" fill="url(#ember)"/>
+        <circle class="art-nori" cx="120" cy="120" r="86"/>
+        <circle class="art-ring" cx="120" cy="120" r="76"/>
+        <circle class="art-rice" cx="120" cy="120" r="62"/>
+        <path class="art-fish" d="M120 82c18 6 30 22 28 40-12-10-28-12-42-6 0-14 5-26 14-34Z"/>
+        <path class="art-leaf" d="M96 128c10-8 26-8 38 0-6 14-28 18-38 0Z"/>
+        <circle class="art-dot" cx="132" cy="140" r="9"/>
+        <circle class="art-dot" cx="104" cy="108" r="5"/>
+        <g class="art-ticks"><path d="M120 22v10M120 208v10M22 120h10M208 120h10"/></g>
+      </svg>
+    </div>
+  </header>
+
+  <nav class="catnav" aria-label="Categorías de la carta">
+    <ul class="catnav__list" id="catnav"></ul>
+  </nav>
+
+  <main id="carta" tabindex="-1">
+    <section class="picks" id="picks" aria-labelledby="picks-title" hidden>
+      <h2 class="picks__title" id="picks-title">Los más pedidos</h2>
+      <p class="picks__sub">Lo que más sale de la cocina. Un toque y queda en tu pedido.</p>
+      <ul class="rail" id="rail"></ul>
+    </section>
+    <div id="menu"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <div>
+        <p class="logo logo--sm" id="footer-logo"></p>
+        <p class="footer__addr" id="footer-addr"></p>
+        <p><a class="link" id="ig-link" href="#" target="_blank" rel="noopener noreferrer"></a></p>
+      </div>
+      <div>
+        <h2 class="footer__title">Horario</h2>
+        <dl class="hours" id="hours"></dl>
+      </div>
+    </div>
+    <p class="footer__fine"><span id="footer-fine"></span> · <a class="link link--quiet" href="panel.html">Panel del local</a></p>
+  </footer>
+
+  <button class="cart-fab" id="cart-fab" type="button" aria-haspopup="dialog" aria-controls="cart" hidden>
+    <span class="cart-fab__count" id="fab-count">0</span>
+    <span class="cart-fab__label">Ver pedido</span>
+    <span class="cart-fab__total" id="fab-total">$0</span>
+  </button>
+
+  <!-- Selector de opciones -->
+  <dialog class="sheet" id="opt-dialog" aria-labelledby="opt-title">
+    <form method="dialog" class="sheet__body" id="opt-form">
+      <div class="sheet__head">
+        <h2 class="sheet__title" id="opt-title">Elige una opción</h2>
+        <button class="icon-btn" value="cancel" formnovalidate aria-label="Cerrar">✕</button>
+      </div>
+      <p class="sheet__sub" id="opt-sub"></p>
+      <fieldset class="choices" id="opt-choices"><legend class="sr-only">Opciones</legend></fieldset>
+      <div class="sheet__foot">
+        <button class="btn btn--gold btn--block" id="opt-add" type="submit" value="add">Agregar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Carrito -->
+  <dialog class="sheet sheet--side" id="cart" aria-labelledby="cart-title">
+    <div class="sheet__body">
+      <div class="sheet__head">
+        <h2 class="sheet__title" id="cart-title">Tu pedido</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Cerrar pedido">✕</button>
+      </div>
+      <div class="meter" id="cart-meter" hidden>
+        <p class="meter__txt" id="meter-txt"></p>
+        <div class="meter__bar" aria-hidden="true"><span id="meter-fill"></span></div>
+      </div>
+      <ul class="cart-list" id="cart-list" aria-live="polite"></ul>
+      <div class="cart-empty" id="cart-empty">
+        <p class="cart-empty__t">Tu pedido está vacío</p>
+        <p class="cart-empty__s">Parte por una tabla, un handroll o arma tu propio roll.</p>
+        <button class="btn btn--gold" type="button" id="empty-go">Ver la carta</button>
+      </div>
+      <section class="upsell" id="upsell" aria-labelledby="upsell-t" hidden>
+        <h3 class="upsell__t" id="upsell-t">¿Le falta algo al pedido?</h3>
+        <ul class="upsell__list" id="upsell-list"></ul>
+      </section>
+      <div class="sheet__foot" id="cart-foot">
+        <div class="row-total"><span>Subtotal</span><strong id="cart-subtotal">$0</strong></div>
+        <p class="hint" id="cart-hint"></p>
+        <button class="btn btn--gold btn--block" type="button" id="go-checkout">Continuar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Checkout -->
+  <dialog class="sheet sheet--side" id="checkout" aria-labelledby="co-title">
+    <form class="sheet__body" id="co-form" novalidate>
+      <div class="sheet__head">
+        <button class="icon-btn" type="button" id="co-back" aria-label="Volver">←</button>
+        <h2 class="sheet__title" id="co-title">Finalizar pedido</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Cerrar">✕</button>
+      </div>
+      <div class="notice" id="co-closed" hidden></div>
+
+      <ol class="steps" id="co-steps" aria-label="Pasos del pedido">
+        <li class="steps__i is-on" data-s="1"><b>1</b> Entrega</li>
+        <li class="steps__i" data-s="2"><b>2</b> Tus datos y pago</li>
+      </ol>
+      <details class="recap" id="co-recap"><summary><span id="co-recap-t">Tu pedido</span><span id="co-recap-p"></span></summary><ul class="recap__list" id="co-recap-list"></ul></details>
+
+      <div class="co-step" id="co-s1">
+        <fieldset class="seg">
+          <legend class="field__label">¿Cómo lo quieres?</legend>
+          <label class="seg__opt"><input type="radio" name="tipo" value="despacho" checked><span>Despacho</span></label>
+          <label class="seg__opt"><input type="radio" name="tipo" value="retiro"><span>Retiro en local</span></label>
+        </fieldset>
+
+        <div id="co-delivery">
+          <label class="field">
+            <span class="field__label">Comuna</span>
+            <select name="comuna" id="co-comuna" required></select>
+          </label>
+          <label class="field">
+            <span class="field__label">Dirección</span>
+            <input name="direccion" id="co-dir" maxlength="120" autocomplete="street-address" placeholder="Calle, número, depto o villa" required>
+            <span class="field__err" id="err-direccion"></span>
+          </label>
+        </div>
+        <p class="hint" id="co-pickup" hidden></p>
+      </div>
+
+      <div class="co-step" id="co-s2" hidden>
+        <label class="field">
+          <span class="field__label">Nombre</span>
+          <input name="nombre" id="co-nombre" maxlength="60" autocomplete="name" required>
+          <span class="field__err" id="err-nombre"></span>
+        </label>
+        <label class="field">
+          <span class="field__label">Teléfono</span>
+          <input name="telefono" id="co-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="+56 9 1234 5678" maxlength="16" required>
+          <span class="field__err" id="err-telefono"></span>
+        </label>
+
+        <fieldset class="field">
+          <legend class="field__label">Forma de pago (al recibir)</legend>
+          <div class="pay">
+            <label class="pay__opt"><input type="radio" name="pago" value="Efectivo" checked><span>Efectivo</span></label>
+            <label class="pay__opt"><input type="radio" name="pago" value="Transferencia"><span>Transferencia</span></label>
+            <label class="pay__opt"><input type="radio" name="pago" value="Tarjeta al recibir"><span>Tarjeta al recibir</span></label>
+          </div>
+        </fieldset>
+
+        <label class="field">
+          <span class="field__label">Nota <span class="muted">(opcional)</span></span>
+          <textarea name="nota" id="co-nota" rows="2" maxlength="200" placeholder="Sin cebollín, timbre malo, etc."></textarea>
+        </label>
+      </div>
+
+      <div class="sheet__foot">
+        <div class="row-total row-total--sm"><span>Subtotal</span><span id="co-subtotal">$0</span></div>
+        <div class="row-total row-total--sm"><span>Envío</span><span id="co-envio">$0</span></div>
+        <div class="row-total"><span>Total</span><strong id="co-total">$0</strong></div>
+        <p class="field__err" id="err-minimo" role="alert"></p>
+        <button class="btn btn--gold btn--block" type="submit" id="co-submit">Continuar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Confirmación -->
+  <dialog class="sheet sheet--side" id="done" aria-labelledby="done-title">
+    <div class="sheet__body">
+      <div class="sheet__head">
+        <h2 class="sheet__title" id="done-title">¡Pedido listo!</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Cerrar">✕</button>
+      </div>
+      <div class="done__badge" aria-hidden="true">✓</div>
+      <p class="done__id">Pedido <strong id="done-id"></strong></p>
+      <p class="done__lead" id="done-lead">Envíalo por WhatsApp para que el local lo confirme.</p>
+      <ul class="done__items" id="done-items"></ul>
+      <dl class="done__meta" id="done-meta"></dl>
+      <div class="sheet__foot">
+        <a class="btn btn--wa btn--block" id="done-wa" href="#" target="_blank" rel="noopener noreferrer">Enviar por WhatsApp</a>
+        <button class="btn btn--ghost btn--block" type="button" data-close>Volver a la carta</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data/menu.js"></script>
+  <script src="data/config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

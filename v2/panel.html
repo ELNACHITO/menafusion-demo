@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel del local · Mena Fusión</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<div class="demo">Demo de propuesta · sitio no oficial</div>
+<header>
+  <div class="logo" id="logo">Mena Fusión<small>Panel del local</small></div>
+  <div class="actions">
+    <button class="btn-gold" id="btnSeed">Cargar pedidos de ejemplo</button>
+    <button class="btn-danger" id="btnClear">Borrar todo</button>
+  </div>
+</header>
+<div class="live"><i></i>En vivo · se actualiza solo cada 5 s <span id="snd"></span></div>
+<main>
+  <section class="stats" aria-label="Resumen del día">
+    <div class="stat"><span>Pedidos de hoy</span><b id="stN">0</b></div>
+    <div class="stat"><span>Ventas de hoy</span><b id="stV">$0</b></div>
+    <div class="stat"><span>Ticket promedio</span><b id="stT">$0</b></div>
+    <div class="stat"><span>Comisión ahorrada vs app de delivery</span><b id="stC">$0</b><em id="stCnote">estimado (25 %), comisión típica 20–30 %</em></div>
+  </section>
+  <nav class="tabs" id="tabs" aria-label="Estados"></nav>
+  <div class="cols" id="cols"></div>
+</main>
+<dialog id="dlg" aria-labelledby="dlgT">
+  <p id="dlgT">¿Borrar todos los pedidos? Esta acción no se puede deshacer.</p>
+  <div class="btns"><button id="dlgNo">Cancelar</button><button class="btn-danger" id="dlgYes">Sí, borrar todo</button></div>
+</dialog>
+<script src="data/menu.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>

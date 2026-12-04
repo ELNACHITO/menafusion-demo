@@ -1,0 +1,24 @@
+.prop__wrap{max-width:860px;margin:0 auto;padding:48px 20px 80px}
+.prop__head{margin-bottom:48px}
+.prop__kicker{font-family:var(--sans);letter-spacing:.18em;text-transform:uppercase;font-size:.78rem;color:var(--gold)}
+.prop__lead{font-family:var(--serif);font-size:1.5rem;font-style:italic;color:var(--gold-hi);margin-top:8px}
+.prop__sec{display:grid;grid-template-columns:90px 1fr;gap:20px;padding:36px 0;border-top:1px solid var(--line)}
+.prop__num{font-family:var(--serif);font-size:4rem;line-height:1;color:transparent;-webkit-text-stroke:1px var(--gold)}
+.prop__sec h2{font-family:var(--serif);font-weight:500;font-size:2rem;margin:0 0 14px}
+.prop__list{margin:0;padding:0;list-style:none}
+.prop__list li{padding:10px 0 10px 22px;position:relative;border-bottom:1px dashed var(--line);color:var(--text)}
+.prop__list li::before{content:"";position:absolute;left:0;top:1.05em;width:10px;height:1px;background:var(--ember)}
+.prop__muted{color:var(--muted)}
+.prop__links{margin-top:18px}
+.prop__links a{color:var(--gold-hi)}
+.calc{display:grid;gap:18px;margin-top:16px;padding:22px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--surface)}
+.calc label{display:grid;gap:8px;font-size:.95rem}
+.calc output{float:right;color:var(--gold-hi);font-weight:600}
+.calc input{width:100%;accent-color:var(--gold)}
+.calc__res{display:grid;gap:4px;padding-top:14px;border-top:1px solid var(--line)}
+.calc__res strong{font-family:var(--serif);font-size:2.6rem;color:var(--gold-hi);font-weight:500}
+.planes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.plan{padding:22px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--surface)}
+.plan h3{margin:0;font-family:var(--sans);font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.plan__precio{font-family:var(--serif);font-size:2.2rem;margin:8px 0}
+@media (max-width:640px){.prop__sec{grid-template-columns:1fr;gap:6px}.prop__num{font-size:3rem}.planes{grid-template-columns:1fr}}
