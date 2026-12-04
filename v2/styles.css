@@ -525,3 +525,8 @@ label.field .field__label { margin-bottom: 0; }
   .js .rv { opacity: 1; transform: none; }
   .hero__glow, .hero__art { transform: none; }
 }
+
+/* Composición de tablas en la hoja de personalizar */
+.sheet__trae{list-style:none;margin:12px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);display:grid;gap:6px;max-height:34vh;overflow:auto}
+.sheet__trae li{font-size:.92rem;color:var(--text);padding-left:16px;position:relative}
+.sheet__trae li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:1px;background:var(--gold)}

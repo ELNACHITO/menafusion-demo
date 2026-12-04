@@ -396,6 +396,10 @@
     optTarget = it; optQty = 1; optSin = [];
     $("opt-title").textContent = it.nombre;
     $("opt-sub").textContent = (descDe(it) ? descDe(it) + " · " : "") + clp(it.precio);
+    var trae = (DET[it.id] || {}).trae, ul = $("opt-trae");
+    ul.textContent = "";
+    ul.hidden = !(Array.isArray(trae) && trae.length);
+    (Array.isArray(trae) ? trae : []).slice(0, 20).forEach(function (t) { if (typeof t === "string") ul.appendChild(h("li", { text: t.slice(0, 80) })); });
     var fs = $("opt-choices");
     Array.prototype.slice.call(fs.querySelectorAll(".choice")).forEach(function (c) { c.remove(); });
     fs.hidden = !it.opciones;
