@@ -98,6 +98,19 @@
       </div>
       <p class="sheet__sub" id="opt-sub"></p>
       <fieldset class="choices" id="opt-choices"><legend class="sr-only">Opciones</legend></fieldset>
+      <fieldset class="quitar" id="opt-quitar" hidden>
+        <legend class="quitar__t">¿Quieres quitar algo?</legend>
+        <p class="quitar__s">Toca lo que no te guste y lo preparamos sin eso.</p>
+        <div class="chips" id="opt-chips"></div>
+      </fieldset>
+      <div class="optqty">
+        <span id="opt-qty-l">Cantidad</span>
+        <div class="qty" role="group" aria-labelledby="opt-qty-l">
+          <button type="button" id="opt-minus" aria-label="Quitar uno">−</button>
+          <output id="opt-qty" aria-live="polite">1</output>
+          <button type="button" id="opt-plus" aria-label="Agregar uno">+</button>
+        </div>
+      </div>
       <div class="sheet__foot">
         <button class="btn btn--gold btn--block" id="opt-add" type="submit" value="add">Agregar</button>
       </div>
@@ -229,6 +242,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="data/menu.js"></script>
+  <script src="data/detalles.js"></script>
   <script src="data/config.js"></script>
   <script src="app.js"></script>
 </body>

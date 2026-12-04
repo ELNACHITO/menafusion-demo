@@ -10,6 +10,11 @@
   function str(v, n) { return typeof v === "string" || typeof v === "number" ? String(v).slice(0, n) : ""; }
   function num(v) { v = Number(v); return isFinite(v) && v >= 0 && v < 1e9 ? v : 0; }
   // Los pedidos los escribe el cliente: se validan y recortan al leer; los malformados se descartan.
+  function cleanSin(v) {
+    if (!Array.isArray(v) || v.length > 10) return [];
+    var r = v.filter(function (s) { return typeof s === "string" && s.trim() && s.length <= 30; });
+    return r.length === v.length ? r.map(function (s) { return s.trim(); }) : [];
+  }
   function clean(o) {
     if (!o || typeof o !== "object" || Array.isArray(o)) return null;
     var id = str(o.id, 40);
@@ -23,7 +28,7 @@
       tipo: o.tipo === "despacho" ? "despacho" : "retiro",
       direccion: str(o.direccion, 160), comuna: str(o.comuna, 60),
       items: o.items.slice(0, 60).filter(function (i) { return i && typeof i === "object"; }).map(function (i) {
-        return { nombre: str(i.nombre, 100), detalle: str(i.detalle, 200), precio: num(i.precio), cantidad: Math.min(99, Math.max(1, Math.floor(num(i.cantidad)) || 1)) };
+        return { nombre: str(i.nombre, 100), detalle: str(i.detalle, 200), sin: cleanSin(i.sin), precio: num(i.precio), cantidad: Math.min(99, Math.max(1, Math.floor(num(i.cantidad)) || 1)) };
       }),
       subtotal: num(o.subtotal), envio: num(o.envio), total: num(o.total), pago: str(o.pago, 60), nota: str(o.nota, 300)
     };
@@ -64,13 +69,15 @@
     var c = o.cliente || {}, wa = waLink(o), nx = FLOW.indexOf(o.estado) > -1 ? FLOW[FLOW.indexOf(o.estado) + 1] : null;
     var items = (o.items || []).map(function (i) {
       return "<li><span>" + esc(i.cantidad) + "× " + esc(i.nombre) + (i.detalle ? "<small>" + esc(i.detalle) + "</small>" : "") +
+        (i.sin && i.sin.length ? '<b class="sin">' + i.sin.map(function (s) { return "SIN " + esc(s.toUpperCase()); }).join(" · ") + "</b>" : "") +
         "</span><span>" + clp(i.precio * i.cantidad) + "</span></li>";
     }).join("");
+    var mod = (o.items || []).some(function (i) { return i.sin && i.sin.length; });
     var dir = o.tipo === "despacho" ? '<div class="dir">' + esc(o.direccion) + (o.comuna ? ", " + esc(o.comuna) : "") + "</div>" : "";
     return '<article class="card' + (fresh ? " flash" : "") + '" data-id="' + esc(o.id) + '">' +
       '<div class="top"><span class="id">' + esc(o.id) + '</span><span class="hora">' + hora(o) + "</span></div>" +
       '<div class="cli">' + esc(c.nombre) + ' <span class="tel">· ' + esc(c.telefono) + "</span></div>" +
-      '<span class="tag">' + (o.tipo === "despacho" ? "Despacho" : "Retiro") + '</span><span class="tag">' + esc(o.pago) + "</span>" + dir +
+      '<span class="tag">' + (o.tipo === "despacho" ? "Despacho" : "Retiro") + '</span><span class="tag">' + esc(o.pago) + "</span>" + (mod ? '<span class="tag mod">Con modificaciones</span>' : "") + dir +
       '<ul class="items">' + items + "</ul>" +
       '<div class="tot"><span>Total <span class="sub">' + (o.envio ? "(envío " + clp(o.envio) + ")" : "") + "</span></span><span>" + clp(o.total) + "</span></div>" +
       (o.nota ? '<div class="nota">Nota: ' + esc(o.nota) + "</div>" : "") +
@@ -138,11 +145,11 @@
     var prods = [];
     (window.MENU || []).forEach(function (c) { (c.items || []).forEach(function (p) { prods.push(p); }); });
     function P(id) { return prods.filter(function (p) { return p.id === id; })[0]; }
-    function it(id, q, det) { var p = P(id); return p ? { nombre: p.nombre, detalle: det || "", precio: p.precio, cantidad: q } : null; }
+    function it(id, q, det, sin) { var p = P(id); return p ? { nombre: p.nombre, detalle: det || "", sin: sin || [], precio: p.precio, cantidad: q } : null; }
     var env = (window.LOCAL && window.LOCAL.despacho) || { "La Serena": 2000, "Coquimbo": 3000 };
     var defs = [
-      { n: "Camila Rojas", t: "+56 9 8123 4567", tipo: "despacho", dir: "Los Almendros 1234, Depto 21", com: "La Serena", pago: "Tarjeta al recibir", nota: "Tocar el timbre 21, por favor", mins: 8, est: "nuevo", it: [it("t40", 1, "Sin jengibre"), it("h2", 1, "Uno de cada uno"), it("s1", 2)] },
-      { n: "Matías Pizarro", t: "987654321", tipo: "retiro", pago: "Efectivo", mins: 22, est: "nuevo", it: [it("hb3", 2, "Sin cebolla"), it("p2", 1)] },
+      { n: "Camila Rojas", t: "+56 9 8123 4567", tipo: "despacho", dir: "Los Almendros 1234, Depto 21", com: "La Serena", pago: "Tarjeta al recibir", nota: "Tocar el timbre 21, por favor", mins: 8, est: "nuevo", it: [it("t40", 1, "", ["Jengibre", "Palta"]), it("h2", 1, "Uno de cada uno"), it("s1", 2)] },
+      { n: "Matías Pizarro", t: "987654321", tipo: "retiro", pago: "Efectivo", mins: 22, est: "nuevo", it: [it("hb3", 2, "", ["Cebolla"]), it("p2", 1)] },
       { n: "Javiera Soto", t: "09 5555 1212", tipo: "despacho", dir: "Av. del Mar 3050, Casa 5", com: "Coquimbo", pago: "Transferencia", nota: "Llamar al llegar", mins: 41, est: "preparando", it: [it("t60", 1), it("gy1", 1), it("s4", 2)] },
       { n: "Diego Araya", t: "56 9 7211 3344", tipo: "retiro", pago: "Tarjeta al recibir", mins: 63, est: "listo", it: [it("ra3", 1), it("g6", 1), it("e2", 2)] },
       { n: "Francisca Muñoz", t: "+56912345678", tipo: "despacho", dir: "Pasaje Las Rosas 88", com: "La Florida", pago: "Efectivo (pago exacto)", mins: 95, est: "entregado", it: [it("cv4", 1), it("sb1", 1), it("h1", 1, "Pollo queso cebollín")] },
